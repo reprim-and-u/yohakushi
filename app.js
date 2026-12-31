@@ -111,7 +111,14 @@
   $('clear').onclick = () => {
     const { start, end, text } = currentLine();
     const cleared = text.replace(/[^\S\n]|\u2800/g, '');
-    if (cleared !== text) replace(cleared, start, end);
+    if (cleared === text) return;
+    if (cleared) return replace(cleared, start, end);
+    // 空白だけの行は直接書き換える。
+    // execCommandの削除だと、スマホでは改行まで一緒に消えることがある
+    editor.focus({ preventScroll: true });
+    editor.setRangeText('', start, end, 'end');
+    editor.setSelectionRange(start, start);
+    update();
   };
 
   $('remove').onclick = () => {
